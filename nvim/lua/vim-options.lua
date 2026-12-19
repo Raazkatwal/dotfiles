@@ -24,6 +24,7 @@ vim.opt.linebreak = true
 vim.opt.showmatch = true
 vim.opt.undofile = true
 vim.opt.signcolumn = "yes"
+vim.o.winborder = "rounded"
 vim.opt.undodir = vim.fn.stdpath("cache") .. "/undo"
 
 vim.g.mapleader = " "

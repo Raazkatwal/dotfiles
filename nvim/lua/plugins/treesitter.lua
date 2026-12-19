@@ -40,6 +40,7 @@ return {
 			"diff",
 			"cmake",
 			"make",
+			"vimdoc",
 		})
 
 		vim.filetype.add({

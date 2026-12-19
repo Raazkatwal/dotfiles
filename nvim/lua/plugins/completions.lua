@@ -8,12 +8,44 @@ return {
 			"saadparwaiz1/cmp_luasnip",
 			"rafamadriz/friendly-snippets",
 			"adoolaard/nvim-cmp-laravel",
+			"onsails/lspkind.nvim",
 		},
 		config = function()
 			local cmp = require("cmp")
 			local luasnip = require("luasnip")
+			local lspkind = require("lspkind")
 
-			local kind_icons = {
+			local border = vim.o.winborder
+			if border == "" or border == nil then
+				border = "rounded"
+			end
+
+			local symbol_map = {
+				Text = "󰉿",
+				Method = "󰆧",
+				Function = "󰊕",
+				Constructor = "",
+				Field = "󰜢",
+				Variable = "󰀫",
+				Class = "󰠱",
+				Interface = "",
+				Module = "",
+				Property = "󰜢",
+				Unit = "󰑭",
+				Value = "󰎠",
+				Enum = "",
+				Keyword = "󰌋",
+				Snippet = "",
+				Color = "󰏘",
+				File = "󰈙",
+				Reference = "󰈇",
+				Folder = "󰉋",
+				EnumMember = "",
+				Constant = "󰏿",
+				Struct = "",
+				Event = "",
+				Operator = "󰆕",
+				TypeParameter = "󰅲",
 				BladeNav = "",
 			}
 
@@ -27,38 +59,47 @@ return {
 				},
 
 				formatting = {
+					fields = { "abbr", "kind" },
 					format = function(entry, item)
-						if kind_icons[item.kind] then
-							item.kind = string.format("%s %s", kind_icons[item.kind], item.kind)
+						local kind_name = item.kind
+						local icon = symbol_map[kind_name]
+
+						local formatted = lspkind.cmp_format({
+							mode = "symbol_text",
+							maxwidth = 50,
+							ellipsis_char = "...",
+							symbol_map = symbol_map,
+						})(entry, item)
+
+						if icon then
+							formatted.kind = string.format("%s %s", icon, kind_name)
+						elseif kind_name then
+							formatted.kind = kind_name
 						end
 
-						return item
+						return formatted
 					end,
 				},
 
 				window = {
-					completion = cmp.config.window.bordered(),
-					documentation = cmp.config.window.bordered(),
+					completion = cmp.config.window.bordered({ border = border }),
+					documentation = cmp.config.window.bordered({ border = border }),
 				},
 
 				mapping = cmp.mapping.preset.insert({
 					["<C-j>"] = cmp.mapping.select_next_item({
 						behavior = cmp.SelectBehavior.Insert,
 					}),
-
 					["<C-k>"] = cmp.mapping.select_prev_item({
 						behavior = cmp.SelectBehavior.Insert,
 					}),
-
-					["<C-b>"] = cmp.mapping.scroll_docs(-4),
-					["<C-f>"] = cmp.mapping.scroll_docs(4),
+					["<A-k>"] = cmp.mapping.scroll_docs(-4),
+					["<A-j>"] = cmp.mapping.scroll_docs(4),
 					["<C-Space>"] = cmp.mapping.complete(),
 					["<C-e>"] = cmp.mapping.abort(),
-
 					["<CR>"] = cmp.mapping.confirm({
 						select = true,
 					}),
-
 					["<Tab>"] = cmp.mapping(function(fallback)
 						if cmp.visible() then
 							cmp.select_next_item()
@@ -70,7 +111,6 @@ return {
 							fallback()
 						end
 					end, { "i", "s" }),
-
 					["<S-Tab>"] = cmp.mapping(function(fallback)
 						if cmp.visible() then
 							cmp.select_prev_item()
